@@ -4,8 +4,6 @@ Use a **PlayStation controller as an Xbox 360 controller** — in one small Pyth
 
 Games that only understand Xbox (XInput) controllers will see your DualShock 4 (or DualSense, Switch Pro, generic pad…) as a regular Xbox 360 controller. Vibration from the game is sent back to your controller.
 
-*[Português abaixo](#português)*
-
 ## How it works
 
 ```
@@ -92,35 +90,3 @@ If the script is ever killed abruptly, the next run restores the controller firs
 ## License
 
 [MIT](LICENSE)
-
----
-
-## Português
-
-Use um **controle de PlayStation como controle de Xbox 360**. Jogos que só aceitam controle de Xbox (XInput) passam a enxergar o seu DualShock 4 (ou DualSense, Pro Controller, controle genérico…) como um Xbox 360 comum, com vibração.
-
-**Instalar:**
-
-```bash
-pip install -r requirements.txt
-```
-
-No Windows, aceite o instalador do driver **ViGEmBus** que abre durante a instalação (ou baixe em <https://github.com/nefarius/ViGEmBus/releases> e reinicie o PC).
-
-**Usar:**
-
-```bash
-python ds4_to_xinput.py
-```
-
-Ou dê dois cliques no **`run.bat`**. Deixe a janela aberta enquanto joga; `Ctrl+C` para sair. Opções: `--list`, `--device`, `--deadzone`, `--rate`, `--no-rumble`, `--no-hide` (veja a tabela acima).
-
-**Esconder o controle de PS (Windows, recomendado):** instale o [HidHide](https://github.com/nefarius/HidHide/releases) e reinicie o PC. O script passa a esconder o "Wireless Controller" dos jogos enquanto roda, e o jogo vê só o controle de Xbox. Sem isso, muitos jogos leem os dois controles (comando duplicado, câmera girando ao segurar L2/R2). Tudo volta ao normal quando você fecha o script. Se pedir permissão de administrador, aceite.
-
-**Problemas comuns:**
-
-- **`Failed to build 'pygame'`** → `pip uninstall pygame` e `pip install pygame-ce`.
-- **Comando duplicado / câmera girando com L2/R2** → instale o HidHide (acima), reinicie o PC e abra o jogo de novo.
-- **Não funciona em jogo da Steam** → desative *Configurações → Controle → Steam Input para controles PlayStation*.
-- **Fica em "Waiting for a controller..."** → rode com `--list` e feche o DS4Windows ou programas parecidos.
-- **Analógico andando sozinho** → aumente o `--deadzone`.
