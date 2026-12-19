@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="400" viewBox="0 0 880 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="400" rx="14" fill="#0d1117"/>
+
+  <!-- Terminal -->
+  <rect x="24" y="24" width="400" height="352" rx="10" fill="#161b22" stroke="#30363d"/>
+  <circle cx="44" cy="44" r="5" fill="#f85149"/>
+  <circle cx="60" cy="44" r="5" fill="#d29922"/>
+  <circle cx="76" cy="44" r="5" fill="#3fb950"/>
+  <text x="224" y="48" fill="#8b949e" font-size="12" text-anchor="middle">Terminal</text>
+  <g font-family="Consolas, Menlo, monospace" font-size="13">
+    <text x="40" y="86" fill="#8b949e">&gt; <tspan fill="#e6edf3">python ds4_to_xinput.py</tspan></text>
+    <text x="40" y="116" fill="#e6edf3">Virtual Xbox 360 controller created.</text>
+    <text x="40" y="136" fill="#e6edf3">Press Ctrl+C to quit.</text>
+    <text x="40" y="166" fill="#3fb950">Connected: PS4 Controller</text>
+    <text x="40" y="196" fill="#3fb950">Hidden from games: PS4 Controller</text>
+    <text x="40" y="226" fill="#8b949e">^C</text>
+    <text x="40" y="246" fill="#e6edf3">Bye.</text>
+    <text x="40" y="266" fill="#58a6ff">Controller visible to games again.</text>
+    <rect x="40" y="282" width="8" height="15" fill="#e6edf3"/>
+  </g>
+  <text x="40" y="350" fill="#8b949e" font-size="12">Leave it running while you play.</text>
+
+  <!-- What the game sees -->
+  <text x="652" y="56" fill="#e6edf3" font-size="16" font-weight="600" text-anchor="middle">What the game sees</text>
+
+  <!-- Before -->
+  <text x="460" y="96" fill="#8b949e" font-size="12" font-weight="600" letter-spacing="1">WITHOUT</text>
+  <rect x="460" y="106" width="384" height="44" rx="8" fill="#161b22" stroke="#f85149"/>
+  <text x="478" y="133" fill="#e6edf3" font-size="14">Wireless Controller</text>
+  <text x="828" y="133" fill="#f85149" font-size="12" text-anchor="end">L2/R2 read as camera axis</text>
+  <rect x="460" y="158" width="384" height="44" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="478" y="185" fill="#e6edf3" font-size="14">Xbox 360 Controller</text>
+  <text x="828" y="185" fill="#8b949e" font-size="12" text-anchor="end">XInput</text>
+
+  <line x1="652" y1="218" x2="652" y2="252" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- After -->
+  <text x="460" y="280" fill="#8b949e" font-size="12" font-weight="600" letter-spacing="1">WITH DS4-TO-XINPUT + HIDHIDE</text>
+  <rect x="460" y="290" width="384" height="44" rx="8" fill="#161b22" stroke="#3fb950"/>
+  <text x="478" y="317" fill="#e6edf3" font-size="14">Xbox 360 Controller</text>
+  <text x="828" y="317" fill="#3fb950" font-size="12" text-anchor="end">the only controller</text>
+  <text x="460" y="360" fill="#8b949e" font-size="12">No double input. Rumble included.</text>
+</svg>

@@ -4,6 +4,8 @@ Use a **PlayStation controller as an Xbox 360 controller** — in one small Pyth
 
 Games that only understand Xbox (XInput) controllers will see your DualShock 4 (or DualSense, Switch Pro, generic pad…) as a regular Xbox 360 controller. Vibration from the game is sent back to your controller.
 
+![ds4-to-xinput running, and what the game sees without and with it](assets/demo.svg)
+
 ## How it works
 
 ```
