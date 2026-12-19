@@ -255,8 +255,10 @@ def start_hidhide(args):
         return None
     cli = hidhide.find_cli()
     if cli is None:
-        print("Tip: install HidHide so games see only the Xbox controller "
-              "(https://github.com/nefarius/HidHide/releases).")
+        print("Tip: games may read BOTH controllers (double input, camera spinning on L2/R2).\n"
+              "     Install HidHide and reboot so they see only the Xbox controller:\n"
+              "     https://github.com/nefarius/HidHide\n"
+              "     Download: https://github.com/nefarius/HidHide/releases")
         return None
     session = hidhide.HidHideSession(cli)
     try:
