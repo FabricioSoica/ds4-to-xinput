@@ -22,7 +22,7 @@ import sys
 import threading
 import time
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 # Must be set before pygame is imported.
 os.environ.setdefault("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1")  # keep reading while the game has focus
@@ -176,9 +176,23 @@ def stick(raw, deadzone):
     return scaled if value > 0 else -scaled
 
 
-def trigger(raw):
-    """SDL trigger (0..32767) -> 0..255."""
+def trigger(raw, digital_threshold=None):
+    """SDL trigger (0..32767) -> 0..255.
+    With a digital threshold (0..1) the trigger is either fully released or fully pressed."""
+    if digital_threshold is not None:
+        return 255 if raw / AXIS_MAX > digital_threshold else 0
     return max(0, min(255, int(raw * 255 / AXIS_MAX)))
+
+
+def set_light_bar(ctrl, index, color):
+    """Set the controller's light bar to an (r, g, b) color. Returns True on success."""
+    for get_target in (lambda: ctrl, lambda: pygame.joystick.Joystick(index)):
+        try:
+            if get_target().set_led(color) is not False:
+                return True
+        except Exception:
+            continue
+    return False
 
 
 # --------------------------------------------------------------------------
@@ -222,7 +236,8 @@ class Rumble:
 # Main loop
 # --------------------------------------------------------------------------
 
-def mirror(ctrl, pad, deadzone):
+def mirror(ctrl, pad, args):
+    deadzone, digital = args.deadzone, args.digital_triggers
     for src, dst in BUTTON_MAP.items():
         if ctrl.get_button(src):
             pad.press_button(button=dst)
@@ -243,8 +258,8 @@ def mirror(ctrl, pad, deadzone):
         x_value_float=stick(ctrl.get_axis(pygame.CONTROLLER_AXIS_RIGHTX), deadzone),
         y_value_float=-stick(ctrl.get_axis(pygame.CONTROLLER_AXIS_RIGHTY), deadzone),
     )
-    pad.left_trigger(value=trigger(ctrl.get_axis(pygame.CONTROLLER_AXIS_TRIGGERLEFT)))
-    pad.right_trigger(value=trigger(ctrl.get_axis(pygame.CONTROLLER_AXIS_TRIGGERRIGHT)))
+    pad.left_trigger(value=trigger(ctrl.get_axis(pygame.CONTROLLER_AXIS_TRIGGERLEFT), digital))
+    pad.right_trigger(value=trigger(ctrl.get_axis(pygame.CONTROLLER_AXIS_TRIGGERRIGHT), digital))
     pad.update()
 
 
@@ -302,6 +317,8 @@ def run(args):
             print("Rumble disabled: %s" % exc)
             args.no_rumble = True
     print("Virtual Xbox 360 controller created. Press Ctrl+C to quit.")
+    if args.digital_triggers is not None:
+        print("Digital triggers: any press above %d%% counts as fully pressed." % round(args.digital_triggers * 100))
 
     ctrl = None
     last_hint = 0.0
@@ -325,10 +342,12 @@ def run(args):
                     time.sleep(0.5)
                     continue
                 print("Connected: %s" % name)
+                if args.led is not None and not set_light_bar(ctrl, index, args.led):
+                    print("This controller's light bar can't be changed.")
                 if session is not None:
                     hide_controller(session, index, name)
 
-            mirror(ctrl, pad, args.deadzone)
+            mirror(ctrl, pad, args)
             if not args.no_rumble:
                 rumble.apply(ctrl)
             time.sleep(period)
@@ -348,6 +367,21 @@ def run(args):
         pygame.quit()
 
 
+def light_bar_color(value):
+    """argparse type: 'off', a color name ('red') or hex ('#ff8800') -> (r, g, b)."""
+    if value.lower() == "off":
+        return (0, 0, 0)
+    try:
+        color = pygame.Color(value if not _is_bare_hex(value) else "#" + value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("unknown color %r (try red, blue, #ff8800 or off)" % value)
+    return (color.r, color.g, color.b)
+
+
+def _is_bare_hex(value):
+    return len(value) == 6 and all(c in "0123456789abcdefABCDEF" for c in value)
+
+
 def parse_args(argv=None):
     p = argparse.ArgumentParser(
         prog="ds4_to_xinput",
@@ -361,6 +395,10 @@ def parse_args(argv=None):
     p.add_argument("--rate", type=int, default=250, metavar="HZ",
                    help="updates per second (default: 250)")
     p.add_argument("--no-rumble", action="store_true", help="do not forward vibration")
+    p.add_argument("--led", type=light_bar_color, metavar="COLOR",
+                   help="light bar color: a name (red, purple...), hex (#ff8800) or 'off' (default: unchanged)")
+    p.add_argument("--digital-triggers", type=float, nargs="?", const=0.05, metavar="THRESHOLD",
+                   help="make L2/R2 on/off: any press above THRESHOLD (0-0.95, default 0.05) counts as fully pressed")
     p.add_argument("--no-hide", action="store_true",
                    help="Windows: do not hide the physical controller from games with HidHide")
     p.add_argument("--elevated", action="store_true", help=argparse.SUPPRESS)  # set by the UAC relaunch
@@ -370,6 +408,8 @@ def parse_args(argv=None):
         p.error("--deadzone must be between 0 and 0.9")
     if args.rate < 1:
         p.error("--rate must be at least 1")
+    if args.digital_triggers is not None and not 0.0 <= args.digital_triggers <= 0.95:
+        p.error("--digital-triggers threshold must be between 0 and 0.95")
     return args
 
 

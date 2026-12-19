@@ -58,7 +58,18 @@ Leave it running while you play; `Ctrl+C` to stop. On Windows you can also just 
 | `--deadzone 0.12` | Stick deadzone, 0–0.9 (default 0.08) — raise it if a stick drifts |
 | `--rate 500` | Updates per second (default 250) |
 | `--no-rumble` | Don't forward vibration |
+| `--led red` / `--led "#ff8800"` / `--led off` | Light bar color (name or hex), or turn it off |
+| `--digital-triggers` | L2/R2 become on/off: the slightest press counts as fully pressed |
+| `--digital-triggers 0.3` | Same, but only presses beyond 30% count |
 | `--no-hide` | Windows: don't hide the PlayStation controller with HidHide |
+
+Everything is optional; with no options the controller behaves exactly as described above. Options can be combined:
+
+```bash
+python ds4_to_xinput.py --led purple --digital-triggers
+```
+
+`run.bat` passes options through too (`run.bat --led off`), or edit its `ds4_to_xinput.py` line to make them permanent.
 
 ### Hiding the PlayStation controller (Windows)
 
