@@ -1,0 +1,55 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens?
+      description: What you did, what you expected, and what happened instead. Mention the game, if it is about one.
+    validations:
+      required: true
+  - type: textarea
+    id: list
+    attributes:
+      label: Output of --list
+      description: >
+        With the controller connected, run `python ds4_to_xinput.py --list` (or `ds4-to-xinput.exe --list`)
+        and paste everything. It shows your versions and the detected controllers.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What the program printed
+      description: The full text of its window when the problem happens, including the command you used.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How is the controller connected?
+      options:
+        - USB
+        - Bluetooth
+        - Other (dongle, adapter...)
+    validations:
+      required: true
+  - type: dropdown
+    id: hidhide
+    attributes:
+      label: Is HidHide installed?
+      options:
+        - "Yes"
+        - "No"
+        - Not on Windows
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Settings file
+      description: Contents of `ds4-to-xinput.ini`, if you use one.
+      render: ini

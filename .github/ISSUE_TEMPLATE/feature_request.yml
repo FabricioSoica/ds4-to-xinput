@@ -1,0 +1,11 @@
+name: Feature request
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and what would it solve?
+      description: This project aims to stay small (no GUI, no per-game profiles).
+    validations:
+      required: true
