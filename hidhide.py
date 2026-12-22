@@ -5,7 +5,7 @@ game sees just the virtual Xbox pad instead of both controllers.
 https://github.com/nefarius/HidHide
 
 While ds4_to_xinput runs, the PlayStation controller is hidden from every
-program except the Python interpreter running this script. Everything is
+program except this one (its Python interpreter, or the packaged .exe). Everything is
 restored on exit. If the script is killed before it can clean up, the next
 run restores the previous state first (kept in %LOCALAPPDATA%).
 """
@@ -123,9 +123,13 @@ def is_admin():
 
 
 def relaunch_as_admin(extra_args=()):
-    """Restart this script elevated (UAC prompt). Returns True if it started."""
-    script = os.path.abspath(sys.argv[0])
-    params = subprocess.list2cmdline([script] + sys.argv[1:] + list(extra_args))
+    """Restart this program elevated (UAC prompt). Returns True if it started."""
+    args = sys.argv[1:] + list(extra_args)
+    if getattr(sys, "frozen", False):  # packaged .exe: sys.executable is the program itself
+        os.environ["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    else:
+        args.insert(0, os.path.abspath(sys.argv[0]))
+    params = subprocess.list2cmdline(args)
     result = ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, params, os.getcwd(), 1)
     return result > 32
 

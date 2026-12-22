@@ -6,3 +6,6 @@ venv/
 .idea/
 .vscode/
 dist/
+build/
+*.spec
+ds4-to-xinput.ini
