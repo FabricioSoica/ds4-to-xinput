@@ -27,7 +27,7 @@ import threading
 import time
 import traceback
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 # Must be set before pygame is imported.
 os.environ.setdefault("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1")  # keep reading while the game has focus
@@ -53,6 +53,8 @@ VIGEMBUS_URL = "https://github.com/nefarius/ViGEmBus/releases"
 # Physical devices whose name contains any of these are skipped, so the
 # virtual Xbox pad we create is never picked up as the input.
 XBOX_NAME_HINTS = ("xbox", "x-box", "xinput", "x360")
+
+LED_REFRESH = 1.0  # seconds between light bar updates, see refresh_light_bar()
 
 # PlayStation button name -> SDL button.
 SOURCE_BUTTONS = {
@@ -269,6 +271,14 @@ def set_light_bar(ctrl, index, color):
     return False
 
 
+def refresh_light_bar(ctrl, index, color):
+    """Send the color again, in case another program (usually Steam) replaced it.
+    SDL drops repeats of the same color for 5 s, so a nearly identical one goes first."""
+    red, green, blue = color
+    set_light_bar(ctrl, index, (red, green, blue ^ 1))
+    set_light_bar(ctrl, index, color)
+
+
 # --------------------------------------------------------------------------
 # Rumble (game -> virtual pad -> physical controller)
 # --------------------------------------------------------------------------
@@ -429,6 +439,7 @@ def translate(args, pad, session):
 
     ctrl = None
     last_hint = 0.0
+    keep_led, next_led = False, 0.0
     period = 1.0 / args.rate
 
     try:
@@ -449,12 +460,18 @@ def translate(args, pad, session):
                     time.sleep(0.5)
                     continue
                 print("Connected: %s" % name)
-                if args.led is not None and not set_light_bar(ctrl, index, args.led):
-                    print("This controller's light bar can't be changed.")
+                if args.led is not None:
+                    keep_led = set_light_bar(ctrl, index, args.led)
+                    next_led = time.monotonic() + LED_REFRESH
+                    if not keep_led:
+                        print("This controller's light bar can't be changed.")
                 if session is not None:
                     hide_controller(session, index, name)
 
             mirror(ctrl, pad, args)
+            if keep_led and time.monotonic() >= next_led:
+                refresh_light_bar(ctrl, index, args.led)
+                next_led = time.monotonic() + LED_REFRESH
             if not args.no_rumble:
                 rumble.apply(ctrl)
             time.sleep(period)

@@ -145,6 +145,7 @@ This is the default; everything except the sticks can be [remapped](#remapping-b
 - **"The ViGEmBus driver is not installed"** — install it from [its releases page](https://github.com/nefarius/ViGEmBus/releases) and restart the PC.
 - **`Failed to build 'pygame'`** — you have the original `pygame`, which has no prebuilt package for newer Python versions. Run `pip uninstall pygame` and `pip install pygame-ce`.
 - **Double input, or the camera spins while holding L2/R2** — the game reads both controllers. Install [HidHide](https://github.com/nefarius/HidHide/releases), reboot, run the script again and restart the game.
+- **The light bar keeps changing color** — Steam sets its own color on the controller. The script puts yours back about once a second; to stop the flicker, close Steam or turn off *Steam Input for PlayStation controllers*.
 - **Nothing happens in a Steam game** — Steam is also converting the controller. Turn off *Settings → Controller → Steam Input for PlayStation controllers*, or disable Steam Input for that game.
 - **"Waiting for a controller..." forever** — run with `--list` to see what SDL detects; close DS4Windows or similar tools that may hold the controller.
 - **Stick drifts** — raise `--deadzone`.
