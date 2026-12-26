@@ -22,9 +22,11 @@ PS controller ──SDL (pygame-ce)──> ds4_to_xinput.py ──vgamepad──
 
 ## Quick start (Windows, no Python needed)
 
-1. Install the [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases) driver and, recommended, [HidHide](https://github.com/nefarius/HidHide/releases). Restart the PC.
-2. Download **`ds4-to-xinput.exe`** from the [latest release](https://github.com/FabricioSoica/ds4-to-xinput/releases/latest) and double-click it.
-3. Leave its window open while you play.
+1. Download **`ds4-to-xinput.exe`** from the [latest release](https://github.com/FabricioSoica/ds4-to-xinput/releases/latest) and double-click it.
+2. The first time, it offers to install the drivers it needs ([ViGEmBus](https://github.com/nefarius/ViGEmBus) and [HidHide](https://github.com/nefarius/HidHide)). Press Enter, accept the Windows permission prompt, and **restart the PC**.
+3. Open it again, connect the controller and leave the window open while you play.
+
+The official driver installers are inside the `.exe`, so nothing else is downloaded, and nothing is installed without asking. The drivers stay installed; remove them in *Settings → Apps*.
 
 The `.exe` is not code-signed, so Windows SmartScreen or an antivirus may warn about it. If you'd rather not trust it, run the script from source as described below.
 
@@ -75,6 +77,8 @@ Leave it running while you play; `Ctrl+C` to stop. On Windows you can also just 
 | `--map touchpad=start` | Remap a button; repeat it for more (see [below](#remapping-buttons)) |
 | `--save-config` | Save the options you passed to the settings file and exit |
 | `--config FILE` / `--no-config` | Use another settings file / ignore it |
+| `--install-drivers` | Windows `.exe`: install the missing drivers and exit |
+| `--licenses` | Show third-party licenses and exit |
 
 Everything is optional; with no options the controller behaves exactly as described above. Options can be combined:
 
@@ -142,7 +146,7 @@ This is the default; everything except the sticks can be [remapped](#remapping-b
 
 ## Troubleshooting
 
-- **"The ViGEmBus driver is not installed"** — install it from [its releases page](https://github.com/nefarius/ViGEmBus/releases) and restart the PC.
+- **"The ViGEmBus driver is not installed"** — run `ds4-to-xinput.exe --install-drivers`, or install it from [its releases page](https://github.com/nefarius/ViGEmBus/releases) and restart the PC.
 - **`Failed to build 'pygame'`** — you have the original `pygame`, which has no prebuilt package for newer Python versions. Run `pip uninstall pygame` and `pip install pygame-ce`.
 - **Double input, or the camera spins while holding L2/R2** — the game reads both controllers. Install [HidHide](https://github.com/nefarius/HidHide/releases), reboot, run the script again and restart the game.
 - **The light bar keeps changing color** — Steam sets its own color on the controller. The script puts yours back about once a second; to stop the flicker, close Steam or turn off *Steam Input for PlayStation controllers*.
@@ -156,11 +160,11 @@ Still stuck? [Open an issue](https://github.com/FabricioSoica/ds4-to-xinput/issu
 
 ```bash
 pip install -r requirements.txt pyinstaller
-pyinstaller --onefile --console --name ds4-to-xinput --collect-binaries vgamepad ds4_to_xinput.py
+python build_exe.py
 ```
 
-The result is `dist/ds4-to-xinput.exe`.
+The result is `dist/ds4-to-xinput.exe`. The script downloads the official driver installers and checks their SHA-256 before packing them.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The `.exe` also contains third-party software, listed in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).

@@ -27,7 +27,7 @@ import threading
 import time
 import traceback
 
-__version__ = "1.2.1"
+__version__ = "1.3.0"
 
 # Must be set before pygame is imported.
 os.environ.setdefault("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1")  # keep reading while the game has focus
@@ -41,6 +41,7 @@ try:
 except ImportError:
     sys.exit("pygame is missing. Install it with:  pip install pygame-ce")
 
+import drivers
 import hidhide
 
 
@@ -49,6 +50,7 @@ APP_DIR = os.path.dirname(os.path.abspath(sys.executable if FROZEN else __file__
 DEFAULT_CONFIG = os.path.join(APP_DIR, "ds4-to-xinput.ini")
 
 VIGEMBUS_URL = "https://github.com/nefarius/ViGEmBus/releases"
+HIDHIDE_URL = "https://github.com/nefarius/HidHide/releases"
 
 # Physical devices whose name contains any of these are skipped, so the
 # virtual Xbox pad we create is never picked up as the input.
@@ -375,7 +377,7 @@ def start_hidhide(args):
         print("Tip: games may read BOTH controllers (double input, camera spinning on L2/R2).\n"
               "     Install HidHide and reboot so they see only the Xbox controller:\n"
               "     https://github.com/nefarius/HidHide\n"
-              "     Download: https://github.com/nefarius/HidHide/releases")
+              "     Download: %s" % HIDHIDE_URL)
         return None
     session = hidhide.HidHideSession(cli)
     try:
@@ -619,6 +621,9 @@ def build_parser():
     p.add_argument("--no-config", action="store_true", help="ignore the settings file")
     p.add_argument("--save-config", action="store_true",
                    help="save the current options to the settings file and exit")
+    p.add_argument("--install-drivers", action="store_true",
+                   help="Windows .exe: install the missing drivers and exit")
+    p.add_argument("--licenses", action="store_true", help="show third-party licenses and exit")
     p.add_argument("--elevated", action="store_true", help=argparse.SUPPRESS)  # set by the UAC relaunch
     p.add_argument("--version", action="version", version="%(prog)s " + __version__)
     return p
@@ -665,6 +670,28 @@ def print_devices():
     pygame.quit()
 
 
+def print_licenses():
+    folder = getattr(sys, "_MEIPASS", APP_DIR)
+    with open(os.path.join(folder, "THIRD_PARTY_LICENSES.txt"), encoding="utf-8") as f:
+        print(f.read())
+
+
+def install_drivers(args):
+    """--install-drivers: ask for administrator rights if needed, then install."""
+    if not FROZEN or sys.platform != "win32":
+        raise StartupError("--install-drivers is only available in the Windows .exe.\n"
+                           "ViGEmBus: %s\nHidHide:  %s" % (VIGEMBUS_URL, HIDHIDE_URL))
+    todo = drivers.missing()
+    if todo and not hidhide.is_admin():
+        if args.elevated or not hidhide.relaunch_as_admin(["--elevated"]):
+            raise StartupError("Administrator rights are needed to install the drivers.")
+        print("Setup continues in the new window.")
+        return
+    if not drivers.install(todo):
+        raise StartupError("Not everything was installed.")
+    pause_before_closing()
+
+
 def main(argv=None):
     args = parse_args(argv)
     if args.save_config:
@@ -674,6 +701,12 @@ def main(argv=None):
             print("They will be used automatically from now on.")
     elif args.list:
         print_devices()
+    elif args.licenses:
+        print_licenses()
+    elif args.install_drivers:
+        install_drivers(args)
+    elif drivers.offer_setup(want_hidhide=not args.no_hide):
+        pause_before_closing()
     else:
         run(args)
 
@@ -689,6 +722,14 @@ def window_closes_on_exit():
         return ctypes.windll.kernel32.GetConsoleProcessList((ctypes.c_uint * 8)(), 8) <= 2
     except Exception:
         return False
+
+
+def pause_before_closing():
+    if window_closes_on_exit():
+        try:
+            input("\nPress Enter to close this window...")
+        except (EOFError, KeyboardInterrupt):
+            pass
 
 
 def cli():
@@ -707,11 +748,8 @@ def cli():
         traceback.print_exc()
         print("\nUnexpected error. Please report it: https://github.com/FabricioSoica/ds4-to-xinput/issues")
         code = 1
-    if code and window_closes_on_exit():
-        try:
-            input("\nPress Enter to close this window...")
-        except (EOFError, KeyboardInterrupt):
-            pass
+    if code:
+        pause_before_closing()
     sys.exit(code)
 
 
